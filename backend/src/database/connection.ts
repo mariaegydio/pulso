@@ -1,4 +1,3 @@
-
 import sql from "mssql";
 import dotenv from "dotenv";
 
@@ -16,10 +15,13 @@ const config: sql.config = {
   }
 };
 
-export async function connectDatabase() {
+export async function connectDatabase(): Promise<sql.ConnectionPool> {
   try {
-    await sql.connect(config);
+    const pool = await sql.connect(config);
+
     console.log("Banco de dados PULSO conectado!");
+
+    return pool;
   } catch (error) {
     console.error("Erro ao conectar ao SQL Server:", error);
     throw error;
