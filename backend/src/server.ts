@@ -1,4 +1,3 @@
-
 import app from "./app.js";
 import { connectDatabase } from "./database/connection.js";
 

@@ -15,9 +15,15 @@ const config: sql.config = {
   }
 };
 
+let pool: sql.ConnectionPool | null = null;
+
 export async function connectDatabase(): Promise<sql.ConnectionPool> {
   try {
-    const pool = await sql.connect(config);
+    if (pool?.connected) {
+      return pool;
+    }
+
+    pool = await sql.connect(config);
 
     console.log("Banco de dados PULSO conectado!");
 
@@ -26,4 +32,12 @@ export async function connectDatabase(): Promise<sql.ConnectionPool> {
     console.error("Erro ao conectar ao SQL Server:", error);
     throw error;
   }
+}
+
+export function getDatabase(): sql.ConnectionPool {
+  if (!pool?.connected) {
+    throw new Error("Banco de dados não está conectado.");
+  }
+
+  return pool;
 }
