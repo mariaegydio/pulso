@@ -1,4 +1,3 @@
-
 import sql from "mssql";
 import { getDatabase } from "../database/connection.js";
 
@@ -13,6 +12,13 @@ interface CreatedUser {
   name: string;
   email: string;
   created_at: Date;
+}
+
+interface UserCredentials {
+  id: number;
+  name: string;
+  email: string;
+  password_hash: string;
 }
 
 export async function findUserByEmail(
@@ -61,4 +67,27 @@ export async function createUser(
     `);
 
   return result.recordset[0] as CreatedUser;
+}
+
+export async function findUserCredentialsByEmail(
+  email: string
+): Promise<UserCredentials | null> {
+  const pool = getDatabase();
+
+  const result = await pool
+    .request()
+    .input("email", sql.VarChar(255), email)
+    .query(`
+      SELECT
+        id,
+        name,
+        email,
+        password_hash
+      FROM users
+      WHERE email = @email
+    `);
+
+  const user = result.recordset[0] as UserCredentials | undefined;
+
+  return user ?? null;
 }
